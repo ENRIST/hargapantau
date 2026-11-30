@@ -13,3 +13,5 @@ backend/*.db
 # Sistem Operasi & Editor
 .DS_Store
 Thumbs.db
+
+.agent
