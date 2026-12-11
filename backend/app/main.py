@@ -8,7 +8,7 @@ from sqlalchemy.exc import SQLAlchemyError
 from starlette.exceptions import HTTPException as StarletteHTTPException
 
 from app.core.config import settings
-from app.routes import auth, commodities, markets
+from app.routes import auth, commodities, markets, prices, reports
 
 API_V1_PREFIX = "/api/v1"
 
@@ -109,7 +109,7 @@ async def validation_exception_handler(
 ) -> JSONResponse:
     formatted_errors = [_format_validation_error(err) for err in exc.errors()]
     return JSONResponse(
-        status_code=status.HTTP_422_UNPROCESSABLE_ENTITY,
+        status_code=status.HTTP_422_UNPROCESSABLE_CONTENT,
         content={
             "message": "Data yang dikirim tidak valid. Periksa kembali isian Anda.",
             "errors": formatted_errors,
@@ -161,3 +161,5 @@ def health_check() -> dict[str, str]:
 app.include_router(auth.router, prefix=API_V1_PREFIX)
 app.include_router(commodities.router, prefix=API_V1_PREFIX)
 app.include_router(markets.router, prefix=API_V1_PREFIX)
+app.include_router(reports.router, prefix=API_V1_PREFIX)
+app.include_router(prices.router, prefix=API_V1_PREFIX)
