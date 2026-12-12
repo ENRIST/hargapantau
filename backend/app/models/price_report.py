@@ -77,6 +77,7 @@ class PriceReport(Base):
     created_at: Mapped[datetime] = mapped_column(
         TIMESTAMP,
         nullable=False,
+        default=datetime.now,
         server_default=func.current_timestamp(),
     )
 
