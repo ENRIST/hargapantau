@@ -110,3 +110,59 @@ class PriceTrendModel {
     );
   }
 }
+
+/// Respons perbandingan median pasar tradisional aplikasi vs PIHPS (`GET /api/v1/prices/compare`).
+class PihpsComparisonModel {
+  const PihpsComparisonModel({
+    required this.commodityId,
+    required this.commodityNama,
+    required this.satuanBaku,
+    required this.wilayah,
+    required this.tanggalDiminta,
+    required this.jumlahLaporanPasarTradisional,
+    required this.isFallback,
+    this.medianAplikasi,
+    this.hargaPihps,
+    this.tanggalRujukanPihps,
+    this.selisihNominal,
+    this.selisihPersen,
+    this.catatan,
+  });
+
+  final int commodityId;
+  final String commodityNama;
+  final String satuanBaku;
+  final String wilayah;
+  final DateTime tanggalDiminta;
+  final double? medianAplikasi;
+  final int jumlahLaporanPasarTradisional;
+  final double? hargaPihps;
+  final DateTime? tanggalRujukanPihps;
+  final bool isFallback;
+  final double? selisihNominal;
+  final double? selisihPersen;
+  final String? catatan;
+
+  factory PihpsComparisonModel.fromJson(Map<String, dynamic> json) {
+    return PihpsComparisonModel(
+      commodityId: (json['commodity_id'] as num).toInt(),
+      commodityNama: (json['commodity_nama'] ?? '').toString(),
+      satuanBaku: (json['satuan_baku'] ?? 'kg').toString(),
+      wilayah: (json['wilayah'] ?? '').toString(),
+      tanggalDiminta:
+          DateTime.tryParse(json['tanggal_diminta']?.toString() ?? '') ??
+              DateTime.now(),
+      medianAplikasi: (json['median_aplikasi'] as num?)?.toDouble(),
+      jumlahLaporanPasarTradisional:
+          (json['jumlah_laporan_pasar_tradisional'] as num?)?.toInt() ?? 0,
+      hargaPihps: (json['harga_pihps'] as num?)?.toDouble(),
+      tanggalRujukanPihps: json['tanggal_rujukan_pihps'] != null
+          ? DateTime.tryParse(json['tanggal_rujukan_pihps'].toString())
+          : null,
+      isFallback: json['is_fallback'] == true,
+      selisihNominal: (json['selisih_nominal'] as num?)?.toDouble(),
+      selisihPersen: (json['selisih_persen'] as num?)?.toDouble(),
+      catatan: json['catatan']?.toString(),
+    );
+  }
+}

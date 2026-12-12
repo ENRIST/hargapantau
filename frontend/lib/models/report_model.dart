@@ -70,3 +70,106 @@ class ReportModel {
     );
   }
 }
+
+/// Ringkasan sebaran harga pembanding untuk antrean moderasi admin (FR-34).
+class DistributionSummaryModel {
+  const DistributionSummaryModel({
+    required this.metode,
+    required this.jumlahPembanding,
+    this.q1,
+    this.median,
+    this.q3,
+    this.iqr,
+    this.batasBawah,
+    this.batasAtas,
+    this.hargaPihps,
+    this.tanggalRujukanPihps,
+  });
+
+  final String metode;
+  final int jumlahPembanding;
+  final double? q1;
+  final double? median;
+  final double? q3;
+  final double? iqr;
+  final double? batasBawah;
+  final double? batasAtas;
+  final double? hargaPihps;
+  final DateTime? tanggalRujukanPihps;
+
+  factory DistributionSummaryModel.fromJson(Map<String, dynamic> json) {
+    return DistributionSummaryModel(
+      metode: (json['metode'] ?? 'iqr').toString(),
+      jumlahPembanding: (json['jumlah_pembanding'] as num?)?.toInt() ?? 0,
+      q1: (json['q1'] as num?)?.toDouble(),
+      median: (json['median'] as num?)?.toDouble(),
+      q3: (json['q3'] as num?)?.toDouble(),
+      iqr: (json['iqr'] as num?)?.toDouble(),
+      batasBawah: (json['batas_bawah'] as num?)?.toDouble(),
+      batasAtas: (json['batas_atas'] as num?)?.toDouble(),
+      hargaPihps: (json['harga_pihps'] as num?)?.toDouble(),
+      tanggalRujukanPihps: json['tanggal_rujukan_pihps'] != null
+          ? DateTime.tryParse(json['tanggal_rujukan_pihps'].toString())
+          : null,
+    );
+  }
+}
+
+/// Item antrean moderasi admin (`GET /api/v1/reports/flagged`).
+class FlaggedReportModel extends ReportModel {
+  const FlaggedReportModel({
+    required super.id,
+    required super.userId,
+    required super.commodityId,
+    required super.commodityNama,
+    required super.satuanBaku,
+    required super.marketId,
+    required super.marketNama,
+    required super.wilayah,
+    required super.jenisTempat,
+    required super.hargaInput,
+    required super.satuanInput,
+    required super.harga,
+    required super.tanggalAmati,
+    required super.status,
+    required super.isSynthetic,
+    required super.isAnomalyGroundTruth,
+    required super.createdAt,
+    required this.pelaporNama,
+    required this.sebaranPembanding,
+    super.flagReason,
+    super.reviewedBy,
+  });
+
+  final String pelaporNama;
+  final DistributionSummaryModel sebaranPembanding;
+
+  factory FlaggedReportModel.fromJson(Map<String, dynamic> json) {
+    final base = ReportModel.fromJson(json);
+    final rawDist = json['sebaran_pembanding'] as Map<String, dynamic>? ??
+        const <String, dynamic>{};
+    return FlaggedReportModel(
+      id: base.id,
+      userId: base.userId,
+      commodityId: base.commodityId,
+      commodityNama: base.commodityNama,
+      satuanBaku: base.satuanBaku,
+      marketId: base.marketId,
+      marketNama: base.marketNama,
+      wilayah: base.wilayah,
+      jenisTempat: base.jenisTempat,
+      hargaInput: base.hargaInput,
+      satuanInput: base.satuanInput,
+      harga: base.harga,
+      tanggalAmati: base.tanggalAmati,
+      status: base.status,
+      flagReason: base.flagReason,
+      isSynthetic: base.isSynthetic,
+      isAnomalyGroundTruth: base.isAnomalyGroundTruth,
+      reviewedBy: base.reviewedBy,
+      createdAt: base.createdAt,
+      pelaporNama: (json['pelapor_nama'] ?? 'Warga').toString(),
+      sebaranPembanding: DistributionSummaryModel.fromJson(rawDist),
+    );
+  }
+}

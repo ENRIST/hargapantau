@@ -2,7 +2,7 @@ import '../core/api_client.dart';
 import '../core/constants.dart';
 import '../models/report_model.dart';
 
-/// Repository pelaporan harga warga (`POST /reports`, `GET /reports/mine`).
+/// Repository pelaporan harga warga dan moderasi admin (`/api/v1/reports/*`).
 class ReportRepository {
   ReportRepository(this._apiClient);
 
@@ -34,5 +34,29 @@ class ReportRepository {
     return list
         .map((e) => ReportModel.fromJson(e as Map<String, dynamic>))
         .toList();
+  }
+
+  Future<List<FlaggedReportModel>> fetchFlaggedReports({
+    bool includeSynthetic = false,
+  }) async {
+    final response = await _apiClient.get<List<dynamic>>(
+      '/reports/flagged',
+      queryParameters: includeSynthetic ? {'include_synthetic': true} : null,
+    );
+    final list = response.data ?? const [];
+    return list
+        .map((e) => FlaggedReportModel.fromJson(e as Map<String, dynamic>))
+        .toList();
+  }
+
+  Future<ReportModel> moderateReport({
+    required int reportId,
+    required String status,
+  }) async {
+    final response = await _apiClient.patch<Map<String, dynamic>>(
+      '/reports/$reportId',
+      data: {'status': status},
+    );
+    return ReportModel.fromJson(response.data!);
   }
 }

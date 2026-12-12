@@ -2,12 +2,15 @@ import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 
 import '../providers/auth_provider.dart';
+import '../screens/admin/flagged_screen.dart';
+import '../screens/admin/master_komoditas_screen.dart';
+import '../screens/admin/master_pasar_screen.dart';
 import '../screens/auth/login_screen.dart';
 import '../screens/auth/register_screen.dart';
+import '../screens/warga/banding_screen.dart';
 import '../screens/warga/dashboard_screen.dart';
 import '../screens/warga/lapor_screen.dart';
 import '../screens/warga/riwayat_screen.dart';
-import '../widgets/app_drawer.dart';
 import '../widgets/state_view.dart';
 
 /// Konfigurasi GoRouter dengan guard autentikasi JWT dan pembatasan role (warga vs admin).
@@ -88,48 +91,28 @@ class AppRouter {
         path: '/banding',
         builder: (context, state) => _guardInitializing(
           authProvider,
-          const _UpcomingFeatureScreen(
-            title: 'Banding PIHPS',
-            route: '/banding',
-            description:
-                'Layar perbandingan median pasar tradisional terhadap harga PIHPS akan segera diaktifkan pada tahap berikutnya.',
-          ),
+          const BandingScreen(),
         ),
       ),
       GoRoute(
         path: '/admin/flagged',
         builder: (context, state) => _guardInitializing(
           authProvider,
-          const _UpcomingFeatureScreen(
-            title: 'Moderasi Laporan Flagged',
-            route: '/admin/flagged',
-            description:
-                'Layar moderasi admin akan segera diaktifkan pada tahap berikutnya.',
-          ),
+          const FlaggedScreen(),
         ),
       ),
       GoRoute(
         path: '/admin/komoditas',
         builder: (context, state) => _guardInitializing(
           authProvider,
-          const _UpcomingFeatureScreen(
-            title: 'Master Komoditas',
-            route: '/admin/komoditas',
-            description:
-                'Layar kelola master komoditas admin akan segera diaktifkan pada tahap berikutnya.',
-          ),
+          const MasterKomoditasScreen(),
         ),
       ),
       GoRoute(
         path: '/admin/pasar',
         builder: (context, state) => _guardInitializing(
           authProvider,
-          const _UpcomingFeatureScreen(
-            title: 'Master Pasar & Warung',
-            route: '/admin/pasar',
-            description:
-                'Layar kelola master pasar admin akan segera diaktifkan pada tahap berikutnya.',
-          ),
+          const MasterPasarScreen(),
         ),
       ),
     ],
@@ -142,32 +125,5 @@ class AppRouter {
       );
     }
     return child;
-  }
-}
-
-class _UpcomingFeatureScreen extends StatelessWidget {
-  const _UpcomingFeatureScreen({
-    required this.title,
-    required this.route,
-    required this.description,
-  });
-
-  final String title;
-  final String route;
-  final String description;
-
-  @override
-  Widget build(BuildContext context) {
-    return Scaffold(
-      appBar: AppBar(title: Text(title)),
-      drawer: AppDrawer(currentRoute: route),
-      body: StateView.empty(
-        title: title,
-        message: description,
-        icon: Icons.construction_rounded,
-        actionLabel: 'Kembali ke Dashboard',
-        onAction: () => context.go('/'),
-      ),
-    );
   }
 }
